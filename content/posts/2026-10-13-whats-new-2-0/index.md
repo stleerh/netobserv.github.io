@@ -6,7 +6,7 @@ tags: network,observability,health,ui,tls,security,performance,bgp,asn,day0
 authors: [stleerh]
 ---
 
-Welcome to another edition of "What's new in network observability". Release 2.0 is now available and aligns with [Red Hat OpenShift Container Platform (OCP) 5.0](https://docs.redhat.com/en/documentation/openshift_container_platform/5.0). Although the major number got bumped up from 1.x to 2.0, it's really just a next release with a new set of features. Despite the release numbering, it remains compatible all the way back to OCP 4.14.
+Welcome to another edition of "What's new in network observability". Release 2.0 is now available and aligns with [Red Hat OpenShift Container Platform (OCP) 5.0](https://docs.redhat.com/en/documentation/openshift_container_platform/5.0). Although the major number got bumped up from 1.x to 2.0, it's really just the next release with a new set of features. Despite the release numbering, it remains compatible all the way back to OCP 4.14.
 
 If you're new to network observability, this is an optional operator for Kubernetes and OpenShift to manage your network traffic, provide insights into traffic flows, and help with troubleshooting networking issues. When you [install Network Observability](https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/html/network_observability/installing-network-observability-operators), it deploys the Network Observability Operator (NOO) and defines the FlowCollector CRD. When you create an instance of FlowCollector, it creates the eBPF agent to collect and aggregate network flow data, the flowlogs-pipeline (FLP) pods to enrich the data to include Kubernetes information, and a console plug-in to provide the UI in the OCP web console.
 
@@ -46,7 +46,7 @@ Figure 2. This is the first step in the Create Network Health rule wizard.
 
 In Prometheus, a recording rule calculates an expression and stores data in a time series. Network observability ties the recording rules with your threshold values, so it behaves like an alerting rule but doesn't fire an alert and therefore won't cause an alert storm. A common use case is to define recording rules for the info and warning thresholds and an alerting rule for the critical threshold. This lets you track the trends and identify potential problems before an alert is fired.
 
-Network observability has many [predefined health rules](https://github.com/netobserv/netobserv-operator/blob/main/docs/HealthRules.md), many of which are available depending on the eBPF features enabled. A new health rule named 'TLSInsecureVersion' was added in this release to fire a warning alert if it sees more than 5% of traffic using an insecure TLS version. If you want to modify a health rule, such as changing the threshold values, click **Manage rules** (figure 3).
+Network observability has many [predefined health rules](https://github.com/netobserv/netobserv-operator/blob/main/docs/HealthRules.md), many of which are available depending on the eBPF features enabled. A new health rule named `TLSInsecureVersion` was added in this release to fire a warning alert if it sees more than 5% of traffic using an insecure TLS version. If you want to modify a health rule, such as changing the threshold values, click **Manage rules** (figure 3).
 
 ![Manage rules dialog](manage_rules_dialog.png)<br>
 Figure 3. This is the dialog when you click **Manage rules**.
@@ -93,7 +93,7 @@ Prior to this change, when you enable TLS, it gets the TLS version and other TLS
 
 ## Network policies for operator and static plug-in
 
-Network observability enables network policies on its own components by default (spec.networkPolicy set to `true` in FlowCollector), so that they are locked down and can only communicate with known components. This release adds the network policies for the network observability operator and the network observability static plug-in in the openshift-netobserv-operator namespace.
+Network observability enables network policies on its own components by default (spec.networkPolicy set to `true` in FlowCollector), so that they are locked down and can only communicate with known components. This release adds the network policies for the network observability operator and the network observability static plug-in in the `openshift-netobserv-operator` namespace.
 
 ## Preview features
 
@@ -130,7 +130,7 @@ spec:
       replicas: 2  # minimum is 2, which is the default
 ```
 
-There are many other parameters that can be configured in the **informerCacheProxy** section.
+There are many other parameters that can be configured in the `informerCacheProxy` section.
 
 The listing below shows the network observability pods and services related to informers. There are the new **flowlogs-pipeline-informers-\*** pods and the **flowlogs-pipeline-k8scache** service listening on port 9402.
 
@@ -154,6 +154,8 @@ flowlogs-pipeline-prom       ClusterIP   172.30.250.136   <none>        9401/TCP
 netobserv-plugin             ClusterIP   172.30.46.254    <none>        9001/TCP   9h
 netobserv-plugin-metrics     ClusterIP   172.30.22.150    <none>        9002/TCP   9h
 ```
+
+Testing on a 10-node cluster with two informer pods showed that enabling the informer cache proxy reduced API server traffic from network observability by about 90%. Overall FLP memory usage also dropped by about 19%. These savings come at the cost of a small CPU increase of roughly 6%.
 
 ### Enable network observability on day 0
 
@@ -205,3 +207,5 @@ The installation follows the same approach used by the OCP web console. You can 
 ## Conclusion
 
 Release 2.0 brings significant enhancements to the Network Health dashboard, which continues to evolve. We welcome your feedback and suggestions on the [discussion board](https://github.com/netobserv/netobserv-operator/discussions). This release also includes smaller UI, performance, and security improvements. Finally, if you get the chance to try out the preview features, you can help shape their development before they become generally available. See you in the next release!
+
+_Special thanks to Joel Takvorian, Mehul Modi, Leandro Beretta, and Mark Schmitt for reviewing this article._
